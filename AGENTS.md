@@ -11,14 +11,14 @@
 - Spring Boot 4.2.0
 - Gradle 9.9.3 (Gradle Wrapper)
 - Spring Data JPA
-- 테스트: JUnit 5 (JUnit Platform)
-- DB: MySQL (개발·운영 환경 통일) <!-- 팀 프로젝트명 정해진 후, 추가 -->
+- 테스트: JUnit 5 (JUnit Platform), Testcontainers
+- DB: MySQL 8.4 (개발·운영 환경 통일) <!-- 팀 프로젝트명 정해진 후, 추가 -->
 
 ## 빌드 & 실행
 ```bash
 ./gradlew build       # 빌드
-./gradlew bootRun     # 실행
-./gradlew test        # 테스트
+./gradlew bootTestRun # 로컬 실행 (MySQL 컨테이너 자동 실행, Docker 필요)
+./gradlew test        # 테스트 (MySQL 컨테이너 자동 실행, Docker 필요)
 ./gradlew clean build # 클린 빌드
 ```
 
