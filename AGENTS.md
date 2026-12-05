@@ -8,8 +8,8 @@
 
 ## 기술 스택
 - Java 21
-- Spring Boot 4.1.2
-- Gradle 9.9.1 (Gradle Wrapper)
+- Spring Boot 4.2.0
+- Gradle 9.9.3 (Gradle Wrapper)
 - Spring Data JPA
 - 테스트: JUnit 5 (JUnit Platform)
 - DB: MySQL (개발·운영 환경 통일) <!-- 팀 프로젝트명 정해진 후, 추가 -->
@@ -23,7 +23,7 @@
 ```
 
 ## 설정 파일
-- `src/main/resources/application.yml`
+- `src/main/resources/application.properties`
 
 ## 컨벤션 문서
 | 작업 | 문서 |

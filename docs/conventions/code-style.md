@@ -15,7 +15,7 @@
 - 클래스: PascalCase (`UserService`)
 - 메서드, 변수: camelCase (`findByEmail`)
 - 상수: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`)
-- 패키지: 소문자만 사용 (`com.depromeet.team7.domain.user`)
+- 패키지: 소문자만 사용 (`com.depromeet.scoop.domain.user`)
 - 축약어를 피하고 의미가 드러나는 이름을 쓴다
 
 ## 패키지 구조

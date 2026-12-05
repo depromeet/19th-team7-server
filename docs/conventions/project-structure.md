@@ -2,8 +2,8 @@
 
 ## 패키지 구조 (도메인 기반)
 ```
-src/main/java/com/depromeet/team7/
-├── Team7Application.java   # 메인 클래스
+src/main/java/com/depromeet/scoop/
+├── ScoopApplication.java   # 메인 클래스
 ├── domain/                       # 도메인별 패키지
 │   └── [도메인명]/
 │       ├── controller/
@@ -19,4 +19,4 @@ src/main/java/com/depromeet/team7/
 ```
 
 ## 설정 파일
-- `application.yml`: 기본 설정
+- `application.properties`: 기본 설정
