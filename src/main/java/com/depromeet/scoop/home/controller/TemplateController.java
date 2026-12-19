@@ -25,7 +25,10 @@ public class TemplateController {
             description = "요청한 id에 해당하는 템플릿을 반환합니다. 반환 순서는 보장하지 않습니다. 중복된 id는 하나로 합치고, 없거나 삭제된 id는 제외합니다. 모두 없으면 빈 배열을 반환합니다.")
     @GetMapping("/ids")
     public List<TemplateResponse> getTemplatesByIds(
-            @Parameter(description = "조회할 템플릿 id 목록. 쉼표로 구분합니다", example = "1,3,7") @RequestParam
+            @Parameter(
+                            description = "조회할 템플릿 id 목록. 쉼표로 구분합니다",
+                            example = "[1,3,7]")
+                    @RequestParam
                     List<Long> ids) {
         return templateService.getTemplatesByIds(ids);
     }
