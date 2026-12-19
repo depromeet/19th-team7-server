@@ -1,6 +1,8 @@
 package com.depromeet.scoop.home.controller;
 
+import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
+import com.depromeet.scoop.home.entity.TemplateMood;
 import com.depromeet.scoop.home.service.TemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -53,5 +55,18 @@ public class TemplateController {
                     @RequestParam(defaultValue = "10")
                     int size) {
         return templateService.getOldestTemplates(size);
+    }
+
+    @Operation(
+            summary = "템플릿 무드별 조회",
+            description = "요청한 무드 순서대로 템플릿을 무드별로 묶어 반환합니다. 무드 안에서는 최신 등록순입니다. 중복된 무드는 하나로 합치고, 템플릿이 없는 무드는 빈 배열로 포함합니다. 삭제된 템플릿은 제외합니다.")
+    @GetMapping
+    public List<TemplateMoodResponse> getTemplatesByMoods(
+            @Parameter(
+                            description = "조회할 템플릿 무드 목록. 쉼표로 구분합니다",
+                            example = "[\"TRAVEL\",\"MEME\"]")
+                    @RequestParam
+                    List<TemplateMood> moods) {
+        return templateService.getTemplatesByMoods(moods);
     }
 }
