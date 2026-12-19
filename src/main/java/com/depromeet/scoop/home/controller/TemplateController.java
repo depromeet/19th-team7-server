@@ -1,0 +1,32 @@
+package com.depromeet.scoop.home.controller;
+
+import com.depromeet.scoop.home.dto.TemplateResponse;
+import com.depromeet.scoop.home.service.TemplateService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = "템플릿", description = "템플릿 조회")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/templates")
+public class TemplateController {
+
+    private final TemplateService templateService;
+
+    @Operation(
+            summary = "템플릿 id 목록 조회",
+            description = "요청한 id에 해당하는 템플릿을 반환합니다. 반환 순서는 보장하지 않습니다. 중복된 id는 하나로 합치고, 없거나 삭제된 id는 제외합니다. 모두 없으면 빈 배열을 반환합니다.")
+    @GetMapping("/ids")
+    public List<TemplateResponse> getTemplatesByIds(
+            @Parameter(description = "조회할 템플릿 id 목록. 쉼표로 구분합니다", example = "1,3,7") @RequestParam
+                    List<Long> ids) {
+        return templateService.getTemplatesByIds(ids);
+    }
+}
