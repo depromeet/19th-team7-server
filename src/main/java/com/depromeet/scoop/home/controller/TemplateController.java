@@ -32,4 +32,26 @@ public class TemplateController {
                     List<Long> ids) {
         return templateService.getTemplatesByIds(ids);
     }
+
+    @Operation(
+            summary = "템플릿 최신순 조회",
+            description = "템플릿을 최신 등록순으로 size개까지 반환합니다. size를 넘기지 않으면 10개까지 반환합니다. 삭제된 템플릿은 제외합니다. 등록된 템플릿이 없으면 빈 배열을 반환합니다.")
+    @GetMapping("/latest")
+    public List<TemplateResponse> getLatestTemplates(
+            @Parameter(description = "조회할 템플릿 개수", example = "10")
+                    @RequestParam(defaultValue = "10")
+                    int size) {
+        return templateService.getLatestTemplates(size);
+    }
+
+    @Operation(
+            summary = "템플릿 오래된순 조회",
+            description = "템플릿을 오래된 등록순으로 size개까지 반환합니다. size를 넘기지 않으면 10개까지 반환합니다. 삭제된 템플릿은 제외합니다. 등록된 템플릿이 없으면 빈 배열을 반환합니다.")
+    @GetMapping("/oldest")
+    public List<TemplateResponse> getOldestTemplates(
+            @Parameter(description = "조회할 템플릿 개수", example = "10")
+                    @RequestParam(defaultValue = "10")
+                    int size) {
+        return templateService.getOldestTemplates(size);
+    }
 }
