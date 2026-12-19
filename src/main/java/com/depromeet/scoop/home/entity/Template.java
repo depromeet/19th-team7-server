@@ -2,6 +2,8 @@ package com.depromeet.scoop.home.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -20,8 +22,9 @@ public class Template {
     private Long id;
     @Column(name = "name", nullable = false, length = 50)
     private String name;
+    @Enumerated(EnumType.STRING)
     @Column(name = "template_mood", nullable = false, length = 50)
-    private String templateMood;
+    private TemplateMood templateMood;
     @Column(name = "template_url", nullable = false)
     private String templateUrl;
     @Column(name = "created_at", nullable = false, updatable = false)
