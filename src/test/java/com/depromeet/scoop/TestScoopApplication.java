@@ -7,7 +7,11 @@ import org.springframework.boot.SpringApplication;
  */
 public class TestScoopApplication {
 
+	private static final String LOCAL_MYSQL_PORT = "13306";
+
 	public static void main(String[] args) {
+		// DB 클라이언트(IntelliJ 등)의 접속 주소가 실행할 때마다 바뀌지 않도록 고정한다.
+		System.setProperty(TestcontainersConfiguration.FIXED_PORT_PROPERTY, LOCAL_MYSQL_PORT);
 		SpringApplication.from(ScoopApplication::main)
 				.with(TestcontainersConfiguration.class)
 				.run(args);
