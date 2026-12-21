@@ -164,18 +164,35 @@ class AuthIntegrationTest {
                 .expectBody()
                 .jsonPath("$.code")
                 .isEqualTo("UNAUTHORIZED");
-        assertThat(statusWithToken(tokens.refreshToken())).isEqualTo(401);
-        assertThat(statusWithToken(expiredToken(TokenType.ACCESS))).isEqualTo(401);
-        assertThat(statusWithToken(tokens.accessToken())).isEqualTo(404);
+        assertThat(statusWithToken(PROTECTED_URL, tokens.refreshToken())).isEqualTo(401);
+        assertThat(statusWithToken(PROTECTED_URL, expiredToken(TokenType.ACCESS))).isEqualTo(401);
+        assertThat(statusWithToken(PROTECTED_URL, tokens.accessToken())).isEqualTo(404);
     }
 
     @Test
-    @DisplayName("템플릿 조회와 API 문서는 로그인 없이 쓸 수 있고, 잘못된 요청의 400 응답도 유지된다")
-    void keepsPublicApis() {
-        client.get().uri(TEMPLATES_URL).exchange().expectStatus().isOk();
-        client.get().uri("/v3/api-docs").exchange().expectStatus().isOk();
+    @DisplayName("API 문서는 로그인 없이 볼 수 있고, 템플릿 조회에 인증이 필요하다고 표시한다")
+    void keepsApiDocsPublic() {
         client.get().uri("/swagger-ui/index.html").exchange().expectStatus().isOk();
-        client.get().uri(TEMPLATES_URL + "?sort=UNKNOWN").exchange().expectStatus().isBadRequest();
+        client.get()
+                .uri("/v3/api-docs")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.paths['/api/v1/templates'].get.security[0].bearerAuth")
+                .exists()
+                .jsonPath("$.paths['/api/v1/auth/kakao'].post.security")
+                .doesNotExist();
+    }
+
+    @Test
+    @DisplayName("템플릿 조회는 로그인해야 쓸 수 있고, 잘못된 요청은 401이 아닌 400을 응답한다")
+    void protectsTemplates() {
+        String accessToken = login().accessToken();
+
+        client.get().uri(TEMPLATES_URL).exchange().expectStatus().isUnauthorized();
+        assertThat(statusWithToken(TEMPLATES_URL, accessToken)).isEqualTo(200);
+        assertThat(statusWithToken(TEMPLATES_URL + "?sort=UNKNOWN", accessToken)).isEqualTo(400);
     }
 
     @Test
@@ -243,9 +260,9 @@ class AuthIntegrationTest {
         return post(url, body).expectBody().returnResult().getStatus().value();
     }
 
-    private int statusWithToken(String token) {
+    private int statusWithToken(String url, String token) {
         return client.get()
-                .uri(PROTECTED_URL)
+                .uri(url)
                 .headers(headers -> headers.setBearerAuth(token))
                 .exchange()
                 .expectBody()
