@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -40,8 +39,6 @@ public class SecurityConfig {
                                 requests
                                         // 막으면 /error로 넘어간 400, 500 응답이 모두 401로 바뀐다.
                                         .dispatcherTypeMatchers(DispatcherType.ERROR)
-                                        .permitAll()
-                                        .requestMatchers(HttpMethod.GET, "/api/v1/templates/**")
                                         .permitAll()
                                         .requestMatchers(
                                                 "/swagger-ui.html",
