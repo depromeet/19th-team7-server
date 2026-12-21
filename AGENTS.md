@@ -40,6 +40,7 @@
 - 브랜치: `{작업단위}/{이슈번호}-{description}` (예: `feat/12-kakao-login`), 항상 최신 `develop`에서 생성
 - 커밋: `{타입}: {제목}`, 허용 타입은 `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `style`
 - PR: base는 `develop`, 본문은 `.github/pull_request_template.md` 형식, 1,000줄 이하
+- 머지: 기본은 Squash and merge. PR 제목이 그대로 머지 커밋 메시지가 되므로 PR 제목도 커밋 형식(`{타입}: {제목}`)을 지킨다
 - 커밋 메시지와 PR 본문에 Co-Authored-By나 AI 도구 서명 줄을 넣지 않는다
 - 이슈/PR 템플릿: `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`
 

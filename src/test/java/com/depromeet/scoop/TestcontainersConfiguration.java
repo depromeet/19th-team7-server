@@ -1,5 +1,7 @@
 package com.depromeet.scoop;
 
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -13,10 +15,17 @@ import org.testcontainers.utility.DockerImageName;
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
+	static final String FIXED_PORT_PROPERTY = "scoop.testcontainers.mysql-port";
+
 	@Bean
 	@ServiceConnection
-	MySQLContainer mysqlContainer() {
-		return new MySQLContainer(DockerImageName.parse("mysql:8.4"));
+	MySQLContainer mysqlContainer(@Value("${" + FIXED_PORT_PROPERTY + ":0}") int fixedPort) {
+		MySQLContainer container = new MySQLContainer(DockerImageName.parse("mysql:8.4"));
+		// 테스트는 컨테이너가 동시에 여러 개 뜰 수 있어, 포트를 지정한 로컬 실행에서만 고정한다.
+		if (fixedPort > 0) {
+			container.setPortBindings(List.of(fixedPort + ":" + MySQLContainer.MYSQL_PORT));
+		}
+		return container;
 	}
 
 }
