@@ -1,5 +1,6 @@
 package com.depromeet.scoop.home.service;
 
+import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
 import com.depromeet.scoop.home.entity.TemplateMood;
@@ -23,16 +24,16 @@ public class TemplateService {
                 .toList();
     }
 
-    public List<TemplateResponse> getLatestTemplates(int size) {
-        return templateRepository.findByDeletedAtIsNullOrderByIdDesc(Limit.of(size)).stream()
+    public List<TemplateResponse> getTemplatesBySortType(SortType sort, int size) {
+        if (sort == SortType.OLDEST){
+            return templateRepository.findByDeletedAtIsNullOrderByIdAsc(Limit.of(size)).stream()
                 .map(TemplateResponse::from)
                 .toList();
-    }
+        }
 
-    public List<TemplateResponse> getOldestTemplates(int size) {
-        return templateRepository.findByDeletedAtIsNullOrderByIdAsc(Limit.of(size)).stream()
-                .map(TemplateResponse::from)
-                .toList();
+        return templateRepository.findByDeletedAtIsNullOrderByIdDesc(Limit.of(size)).stream()
+                    .map(TemplateResponse::from)
+                    .toList();
     }
 
     public List<TemplateMoodResponse> getTemplatesByMoods(List<TemplateMood> moods) {
