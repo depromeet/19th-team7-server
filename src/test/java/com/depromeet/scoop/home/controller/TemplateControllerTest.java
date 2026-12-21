@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.depromeet.scoop.global.config.JwtConfig;
+import com.depromeet.scoop.global.config.SecurityConfig;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
@@ -15,10 +17,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(TemplateController.class)
+@Import({SecurityConfig.class, JwtConfig.class})
 class TemplateControllerTest {
 
     private static final String IDS_URL = "/api/v1/templates/ids";
