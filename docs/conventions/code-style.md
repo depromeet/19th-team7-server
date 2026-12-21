@@ -12,10 +12,10 @@
 - 적용 도구: https://github.com/google/google-java-format
 
 ## 네이밍
-- 클래스: PascalCase (`UserService`)
+- 클래스: PascalCase (`MemberService`)
 - 메서드, 변수: camelCase (`findByEmail`)
 - 상수: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`)
-- 패키지: 소문자만 사용 (`com.depromeet.scoop.user`)
+- 패키지: 소문자만 사용 (`com.depromeet.scoop.member`)
 - 축약어를 피하고 의미가 드러나는 이름을 쓴다
 
 ## 패키지 구조

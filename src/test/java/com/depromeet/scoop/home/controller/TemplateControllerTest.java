@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.depromeet.scoop.global.config.JwtConfig;
+import com.depromeet.scoop.global.config.SecurityConfig;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
@@ -15,10 +17,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(TemplateController.class)
+@Import({SecurityConfig.class, JwtConfig.class})
+@WithMockUser
 class TemplateControllerTest {
 
     private static final String IDS_URL = "/api/v1/templates/ids";
@@ -30,6 +37,15 @@ class TemplateControllerTest {
 
     @MockitoBean
     private TemplateService templateService;
+
+    @Test
+    @WithAnonymousUser
+    @DisplayName("로그인하지 않으면 모든 템플릿 조회 API가 401을 응답한다")
+    void rejectsAnonymous() throws Exception {
+        mockMvc.perform(get(TEMPLATES_URL)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(IDS_URL).param("ids", "1")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(MOODS_URL).param("moods", "MEME")).andExpect(status().isUnauthorized());
+    }
 
     @Test
     @DisplayName("쉼표로 구분한 id를 받아 배열로 응답한다")

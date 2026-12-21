@@ -20,6 +20,16 @@ git config core.hooksPath .githooks
 git commit --allow-empty -m "test"
 ```
 
+### 환경변수
+
+| 이름 | 설명 | 로컬 실행·테스트 |
+|---|---|---|
+| `KAKAO_APP_ID` | 카카오 디벨로퍼스의 앱 ID(숫자) | 실제 카카오 로그인을 확인할 때만 필요 |
+| `JWT_SECRET` | JWT 서명용 비밀 키. 32바이트 이상 | 없으면 테스트용 값 사용 |
+
+- 운영에서는 둘 다 필수이며, 없으면 서버가 뜨지 않습니다.
+- 비밀 키는 `openssl rand -base64 48`로 만들고 저장소에 커밋하지 않습니다.
+
 ### AI 코딩 도구를 사용한다면
 #### 2. 팀 규칙 적용 (`AGENTS.md`)
 
