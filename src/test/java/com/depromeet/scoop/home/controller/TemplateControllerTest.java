@@ -151,9 +151,9 @@ class TemplateControllerTest {
         mockMvc.perform(get(MOODS_URL).param("moods", "TRAVEL,MEME"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].mood").value("TRAVEL"))
+                .andExpect(jsonPath("$[0].templateMood").value("TRAVEL"))
                 .andExpect(jsonPath("$[0].templates[0].id").value(3))
-                .andExpect(jsonPath("$[1].mood").value("MEME"))
+                .andExpect(jsonPath("$[1].templateMood").value("MEME"))
                 .andExpect(jsonPath("$[1].templates").isEmpty());
     }
 
