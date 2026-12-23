@@ -1,6 +1,7 @@
 package com.depromeet.scoop.home.controller;
 
 import com.depromeet.scoop.global.config.OpenApiConfig;
+import com.depromeet.scoop.home.dto.LocationResponse;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
@@ -77,5 +78,12 @@ public class TemplateController {
             @PathVariable
             Long id) {
         return templateService.getTemplateStickers(id);
+    }
+
+    @GetMapping("/{id}/locations")
+    public List<LocationResponse> getTemplateStickerLocations(
+            @PathVariable Long id
+    ) {
+        return templateService.getTemplateStickerLocations(id);
     }
 }
