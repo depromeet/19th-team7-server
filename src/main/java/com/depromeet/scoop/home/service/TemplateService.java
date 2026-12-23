@@ -1,5 +1,7 @@
 package com.depromeet.scoop.home.service;
 
+import com.depromeet.scoop.global.exception.BusinessException;
+import com.depromeet.scoop.global.exception.ErrorCode;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
@@ -57,6 +59,11 @@ public class TemplateService {
     }
 
     public List<StickerResponse> getTemplateStickers(Long templateId) {
+
+        if (!templateRepository.existsByIdAndDeletedAtIsNull(templateId)) {
+            throw new BusinessException(ErrorCode.INVALID_TEMPLATE);
+        }
+
         return templateStickerRepository.findTemplateStickersByTemplateId(templateId).stream()
                 .map(TemplateSticker::getSticker)
                 .distinct()
