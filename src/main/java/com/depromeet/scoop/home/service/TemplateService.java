@@ -9,7 +9,7 @@ import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
 import com.depromeet.scoop.home.entity.TemplateMood;
 import com.depromeet.scoop.home.entity.TemplateSticker;
-import com.depromeet.scoop.home.repository.LocationRepostiory;
+import com.depromeet.scoop.home.repository.LocationRepository;
 import com.depromeet.scoop.home.repository.TemplateRepository;
 import com.depromeet.scoop.home.repository.TemplateStickerRepository;
 import java.util.List;
@@ -25,7 +25,7 @@ public class TemplateService {
 
     private final TemplateRepository templateRepository;
     private final TemplateStickerRepository templateStickerRepository;
-    private final LocationRepostiory locationRepostiory;
+    private final LocationRepository locationRepository;
 
     public List<TemplateResponse> getTemplatesByIds(List<Long> ids) {
         return templateRepository.findByIdInAndDeletedAtIsNull(ids).stream()
@@ -75,8 +75,8 @@ public class TemplateService {
     public List<LocationResponse> getTemplateStickerLocations(Long templateId) {
 
         validateTemplateExists(templateId);
-        
-        return locationRepostiory.findLocationsByTemplateId(templateId).stream()
+
+        return locationRepository.findLocationsByTemplateId(templateId).stream()
                 .map(LocationResponse::from)
                 .toList();
     }
