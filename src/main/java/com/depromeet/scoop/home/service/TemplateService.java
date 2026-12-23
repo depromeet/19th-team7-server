@@ -25,15 +25,15 @@ public class TemplateService {
     }
 
     public List<TemplateResponse> getTemplatesBySortType(SortType sort, int size) {
-        if (sort == SortType.OLDEST){
+        if (sort == SortType.OLDEST) {
             return templateRepository.findByDeletedAtIsNullOrderByIdAsc(Limit.of(size)).stream()
-                .map(TemplateResponse::from)
-                .toList();
+                    .map(TemplateResponse::from)
+                    .toList();
         }
 
         return templateRepository.findByDeletedAtIsNullOrderByIdDesc(Limit.of(size)).stream()
-                    .map(TemplateResponse::from)
-                    .toList();
+                .map(TemplateResponse::from)
+                .toList();
     }
 
     public List<TemplateMoodResponse> getTemplatesByMoods(List<TemplateMood> moods) {
