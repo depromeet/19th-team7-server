@@ -80,10 +80,14 @@ public class TemplateController {
         return templateService.getTemplateStickers(id);
     }
 
+    @Operation(
+            summary = "템플릿에 적용된 스티커 위치 조회",
+            description = "템플릿에 배치된 스티커의 이미지, 크기, 좌표, 회전 값을 반환합니다. 같은 스티커가 여러 번 배치되면 각각 반환합니다.")
     @GetMapping("/{id}/locations")
     public List<LocationResponse> getTemplateStickerLocations(
-            @PathVariable Long id
-    ) {
+            @Parameter(description = "조회할 템플릿 id", example = "1")
+            @PathVariable
+            Long id) {
         return templateService.getTemplateStickerLocations(id);
     }
 }
