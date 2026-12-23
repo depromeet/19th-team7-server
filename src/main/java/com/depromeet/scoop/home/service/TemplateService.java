@@ -1,10 +1,13 @@
 package com.depromeet.scoop.home.service;
 
 import com.depromeet.scoop.home.dto.SortType;
+import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
 import com.depromeet.scoop.home.entity.TemplateMood;
+import com.depromeet.scoop.home.entity.TemplateSticker;
 import com.depromeet.scoop.home.repository.TemplateRepository;
+import com.depromeet.scoop.home.repository.TemplateStickerRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -17,6 +20,7 @@ import org.springframework.stereotype.Service;
 public class TemplateService {
 
     private final TemplateRepository templateRepository;
+    private final TemplateStickerRepository templateStickerRepository;
 
     public List<TemplateResponse> getTemplatesByIds(List<Long> ids) {
         return templateRepository.findByIdInAndDeletedAtIsNull(ids).stream()
@@ -49,6 +53,14 @@ public class TemplateService {
                         mood ->
                                 new TemplateMoodResponse(
                                         mood, templatesByMood.getOrDefault(mood, List.of())))
+                .toList();
+    }
+
+    public List<StickerResponse> getTemplateStickers(Long templateId) {
+        return templateStickerRepository.findTemplateStickersByTemplateId(templateId).stream()
+                .map(TemplateSticker::getSticker)
+                .distinct()
+                .map(StickerResponse::from)
                 .toList();
     }
 }

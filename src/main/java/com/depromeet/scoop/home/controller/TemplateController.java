@@ -2,6 +2,7 @@ package com.depromeet.scoop.home.controller;
 
 import com.depromeet.scoop.global.config.OpenApiConfig;
 import com.depromeet.scoop.home.dto.SortType;
+import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
 import com.depromeet.scoop.home.entity.TemplateMood;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -64,5 +66,16 @@ public class TemplateController {
             @RequestParam
             List<TemplateMood> moods) {
         return templateService.getTemplatesByMoods(moods);
+    }
+
+    @Operation(
+            summary = "템플릿에 적용된 스티커 목록 조회",
+            description = "템플릿에 적용된 스티커를 배치된 순서대로 반환합니다. 삭제된 스티커는 제외합니다.")
+    @GetMapping("/{id}")
+    public List<StickerResponse> getTemplateStickers(
+            @Parameter(description = "조회할 템플릿 id", example = "1")
+            @PathVariable
+            Long id) {
+        return templateService.getTemplateStickers(id);
     }
 }
