@@ -63,9 +63,7 @@ public class TemplateService {
 
     public List<StickerResponse> getTemplateStickers(Long templateId) {
 
-        if (!templateRepository.existsByIdAndDeletedAtIsNull(templateId)) {
-            throw new BusinessException(ErrorCode.INVALID_TEMPLATE);
-        }
+        validateTemplateExists(templateId);
 
         return templateStickerRepository.findTemplateStickersByTemplateId(templateId).stream()
                 .map(TemplateSticker::getSticker)
@@ -75,8 +73,17 @@ public class TemplateService {
     }
 
     public List<LocationResponse> getTemplateStickerLocations(Long templateId) {
+
+        validateTemplateExists(templateId);
+        
         return locationRepostiory.findLocationsByTemplateId(templateId).stream()
                 .map(LocationResponse::from)
                 .toList();
+    }
+
+    private void validateTemplateExists(Long templateId) {
+        if (!templateRepository.existsByIdAndDeletedAtIsNull(templateId)) {
+            throw new BusinessException(ErrorCode.INVALID_TEMPLATE);
+        }
     }
 }
