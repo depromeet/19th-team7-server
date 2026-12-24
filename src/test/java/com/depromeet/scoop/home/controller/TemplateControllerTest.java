@@ -7,9 +7,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.depromeet.scoop.global.config.JwtConfig;
 import com.depromeet.scoop.global.config.SecurityConfig;
+import com.depromeet.scoop.global.exception.BusinessException;
+import com.depromeet.scoop.global.exception.ErrorCode;
+import com.depromeet.scoop.home.dto.LocationResponse;
 import com.depromeet.scoop.home.dto.SortType;
+import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
+import com.depromeet.scoop.home.entity.StickerMood;
 import com.depromeet.scoop.home.entity.TemplateMood;
 import com.depromeet.scoop.home.service.TemplateService;
 import java.util.List;
@@ -31,6 +36,8 @@ class TemplateControllerTest {
     private static final String IDS_URL = "/api/v1/templates/ids";
     private static final String TEMPLATES_URL = "/api/v1/templates";
     private static final String MOODS_URL = "/api/v1/templates/moods";
+    private static final String TEMPLATE_STICKERS_URL = "/api/v1/templates/{id}";
+    private static final String LOCATIONS_URL = "/api/v1/templates/{id}/locations";
 
     @Autowired
     private MockMvc mockMvc;
@@ -45,6 +52,8 @@ class TemplateControllerTest {
         mockMvc.perform(get(TEMPLATES_URL)).andExpect(status().isUnauthorized());
         mockMvc.perform(get(IDS_URL).param("ids", "1")).andExpect(status().isUnauthorized());
         mockMvc.perform(get(MOODS_URL).param("moods", "MEME")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(TEMPLATE_STICKERS_URL, 1)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(LOCATIONS_URL, 1)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -162,5 +171,73 @@ class TemplateControllerTest {
     void rejectsUnknownMood() throws Exception {
         mockMvc.perform(get(MOODS_URL).param("moods", "TRAVEL,UNKNOWN"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("템플릿 id를 받아 적용된 스티커를 배열로 응답한다")
+    void returnsTemplateStickers() throws Exception {
+        given(templateService.getTemplateStickers(1L))
+                .willReturn(
+                        List.of(
+                                new StickerResponse(
+                                        11L, "음악 플레이어", StickerMood.MINIMAL, "https://example.com/11.png"),
+                                new StickerResponse(
+                                        10L, "도트 별", StickerMood.KITSCH, "https://example.com/10.png")));
+
+        mockMvc.perform(get(TEMPLATE_STICKERS_URL, 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(11))
+                .andExpect(jsonPath("$[0].name").value("음악 플레이어"))
+                .andExpect(jsonPath("$[0].stickerMood").value("MINIMAL"))
+                .andExpect(jsonPath("$[0].stickerUrl").value("https://example.com/11.png"))
+                .andExpect(jsonPath("$[1].id").value(10));
+    }
+
+    @Test
+    @DisplayName("템플릿에 적용된 스티커가 없으면 빈 배열을 응답한다")
+    void returnsEmptyWhenTemplateHasNoSticker() throws Exception {
+        given(templateService.getTemplateStickers(1L)).willReturn(List.of());
+
+        mockMvc.perform(get(TEMPLATE_STICKERS_URL, 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    @DisplayName("템플릿 id가 유효하지 않으면 400과 INVALID_TEMPLATE를 응답한다")
+    void rejectsNonExistsTemplateId() throws Exception {
+        given(templateService.getTemplateStickers(1L))
+                .willThrow(new BusinessException(ErrorCode.INVALID_TEMPLATE));
+
+        mockMvc.perform(get(TEMPLATE_STICKERS_URL, 1))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_TEMPLATE"))
+                .andExpect(jsonPath("$.message").value("존재하지 않는 템플릿입니다."));
+    }
+
+    @Test
+    @DisplayName("템플릿 id를 받아 스티커 위치를 배열로 응답하고, 배치가 다른 같은 스티커도 응답한다")
+    void returnsTemplateStickerLocations() throws Exception {
+        given(templateService.getTemplateStickerLocations(1L))
+                .willReturn(
+                        List.of(
+                                new LocationResponse(
+                                        21L, "https://example.com/10.png", 1.5, 0.25, 0.75, 45.0),
+                                new LocationResponse(
+                                        22L, "https://example.com/10.png", 0.5, 0.1, 0.2, 0.0)));
+
+        mockMvc.perform(get(LOCATIONS_URL, 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(21))
+                .andExpect(jsonPath("$[0].stickerUrl").value("https://example.com/10.png"))
+                .andExpect(jsonPath("$[0].stickerSize").value(1.5))
+                .andExpect(jsonPath("$[0].locationX").value(0.25))
+                .andExpect(jsonPath("$[0].locationY").value(0.75))
+                .andExpect(jsonPath("$[0].locationRotate").value(45.0))
+                .andExpect(jsonPath("$[1].id").value(22))
+                .andExpect(jsonPath("$[1].stickerUrl").value("https://example.com/10.png"));
     }
 }

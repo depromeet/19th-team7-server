@@ -27,4 +27,8 @@ public class TemplateSticker {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "sticker_id", nullable = false)
     private Sticker sticker;
+
+    public String getStickerUrl() {
+        return sticker.getStickerUrl();
+    }
 }
