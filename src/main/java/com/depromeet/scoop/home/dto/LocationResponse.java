@@ -13,8 +13,8 @@ public record LocationResponse(
 ) {
     public static LocationResponse from(Location location) {
         return new LocationResponse(
-                location.getTemplateSticker().getId(),
-                location.getTemplateSticker().getSticker().getStickerUrl(),
+                location.getTemplateStickerId(),
+                location.getStickerUrl(),
                 location.getStickerSize(),
                 location.getLocationX(),
                 location.getLocationY(),

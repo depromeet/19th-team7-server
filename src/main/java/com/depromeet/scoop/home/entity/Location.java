@@ -33,4 +33,12 @@ public class Location {
     private double locationY;
     @Column(name = "location_rotate", nullable = false)
     private double locationRotate;
+
+    public Long getTemplateStickerId() {
+        return templateSticker.getId();
+    }
+
+    public String getStickerUrl() {
+        return templateSticker.getStickerUrl();
+    }
 }
