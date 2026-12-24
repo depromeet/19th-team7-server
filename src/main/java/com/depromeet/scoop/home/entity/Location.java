@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -27,8 +29,12 @@ public class Location {
 
     @Column(name = "sticker_size", nullable = false)
     private double stickerSize;
+    @Min(0)
+    @Max(1)
     @Column(name = "location_x", nullable = false)
     private double locationX;
+    @Min(0)
+    @Max(1)
     @Column(name = "location_y", nullable = false)
     private double locationY;
     @Column(name = "location_rotate", nullable = false)
