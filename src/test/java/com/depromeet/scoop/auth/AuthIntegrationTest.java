@@ -47,6 +47,7 @@ class AuthIntegrationTest {
 
     private static final String LOGIN_URL = "/api/v1/auth/kakao";
     private static final String REFRESH_URL = "/api/v1/auth/refresh";
+    private static final String LOGOUT_URL = "/api/v1/auth/logout";
     private static final String TEMPLATES_URL = "/api/v1/templates";
     // 인증을 통과하면 404, 통과하지 못하면 401이 되어 인증 여부를 확인할 수 있다.
     private static final String PROTECTED_URL = "/api/v1/not-exists";
@@ -152,6 +153,71 @@ class AuthIntegrationTest {
     }
 
     @Test
+    @DisplayName("로그아웃하면 전달한 리프레시 토큰만 무효가 되고 다른 기기의 로그인은 유지된다")
+    void logsOutOnlyGivenToken() {
+        String loggedOut = login().refreshToken();
+        String otherDevice = login().refreshToken();
+
+        assertLoggedOut(loggedOut);
+
+        assertRefreshRejected(loggedOut);
+        refresh(otherDevice);
+    }
+
+    @Test
+    @DisplayName("만료됐거나 유효하지 않거나 이미 삭제된 리프레시 토큰으로 로그아웃해도 204를 응답한다")
+    void logsOutWithUnusableTokens() {
+        String refreshToken = login().refreshToken();
+        assertLoggedOut(refreshToken);
+
+        assertLoggedOut(refreshToken);
+        assertLoggedOut(expiredToken(TokenType.REFRESH));
+        assertLoggedOut("not-a-jwt");
+    }
+
+    @Test
+    @DisplayName("같은 리프레시 토큰으로 동시에 로그아웃해도 모두 204를 응답한다")
+    void logsOutOnConcurrentRequests() throws Exception {
+        String refreshToken = login().refreshToken();
+
+        List<Integer> statuses =
+                runConcurrently(() -> status(LOGOUT_URL, Map.of("refreshToken", refreshToken)));
+
+        assertThat(statuses).containsOnly(204);
+        assertThat(refreshTokenRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("만료된 액세스 토큰이 헤더에 있어도 로그아웃할 수 있다")
+    void logsOutWithExpiredAccessTokenHeader() {
+        String refreshToken = login().refreshToken();
+
+        client.post()
+                .uri(LOGOUT_URL)
+                .headers(headers -> headers.setBearerAuth(expiredToken(TokenType.ACCESS)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("refreshToken", refreshToken))
+                .exchange()
+                .expectStatus()
+                .isNoContent();
+        assertRefreshRejected(refreshToken);
+    }
+
+    @Test
+    @DisplayName("로그아웃 요청에 리프레시 토큰이 없으면 400 INVALID_REQUEST를 응답한다")
+    void rejectsLogoutWithoutToken() {
+        for (Map<String, String> body :
+                List.of(Map.<String, String>of(), Map.of("refreshToken", " "))) {
+            post(LOGOUT_URL, body)
+                    .expectStatus()
+                    .isBadRequest()
+                    .expectBody()
+                    .jsonPath("$.code")
+                    .isEqualTo("INVALID_REQUEST");
+        }
+    }
+
+    @Test
     @DisplayName("보호된 API는 유효한 액세스 토큰으로만 접근할 수 있다")
     void protectsApi() {
         TokenResponse tokens = login();
@@ -182,6 +248,12 @@ class AuthIntegrationTest {
                 .jsonPath("$.paths['/api/v1/templates'].get.security[0].bearerAuth")
                 .exists()
                 .jsonPath("$.paths['/api/v1/auth/kakao'].post.security")
+                .doesNotExist()
+                .jsonPath("$.paths['/api/v1/auth/kakao'].post.responses['200']")
+                .exists()
+                .jsonPath("$.paths['/api/v1/auth/logout'].post.responses['204']")
+                .exists()
+                .jsonPath("$.paths['/api/v1/auth/logout'].post.responses['200']")
                 .doesNotExist();
     }
 
@@ -218,16 +290,18 @@ class AuthIntegrationTest {
     }
 
     @Test
-    @DisplayName("로그인과 재발급에 쓰인 토큰을 로그에 남기지 않는다")
+    @DisplayName("로그인, 재발급, 로그아웃에 쓰인 토큰을 로그에 남기지 않는다")
     void doesNotLogTokens(CapturedOutput output) {
         TokenResponse tokens = login();
-        refresh(tokens.refreshToken());
+        TokenResponse refreshed = refresh(tokens.refreshToken());
         assertRefreshRejected(tokens.refreshToken());
+        assertLoggedOut(refreshed.refreshToken());
 
         assertThat(output)
                 .doesNotContain(KAKAO_TOKEN)
                 .doesNotContain(tokens.accessToken())
-                .doesNotContain(tokens.refreshToken());
+                .doesNotContain(tokens.refreshToken())
+                .doesNotContain(refreshed.refreshToken());
     }
 
     private TokenResponse login() {
@@ -245,6 +319,14 @@ class AuthIntegrationTest {
                 .expectBody(TokenResponse.class)
                 .returnResult()
                 .getResponseBody();
+    }
+
+    private void assertLoggedOut(String refreshToken) {
+        post(LOGOUT_URL, Map.of("refreshToken", refreshToken))
+                .expectStatus()
+                .isNoContent()
+                .expectBody()
+                .isEmpty();
     }
 
     private void assertRefreshRejected(String refreshToken) {
