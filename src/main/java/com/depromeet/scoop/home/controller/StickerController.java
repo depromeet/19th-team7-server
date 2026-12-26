@@ -26,7 +26,7 @@ public class StickerController {
 
     @Operation(
             summary = "스티커 목록 조회",
-            description = "스티커를 최신 등록순으로 반환합니다. mood를 넘기면 해당 무드의 스티커만, 넘기지 않으면 전체 스티커를 반환합니다. 삭제된 스티커는 제외합니다. 해당하는 mood가 없으면 400으로 응답합니다.")
+            description = "스티커를 최신 등록순으로 반환합니다. mood를 넘기면 해당 무드의 스티커만, 넘기지 않으면 전체 스티커를 반환합니다. 삭제된 스티커와 회원이 직접 등록한 스티커(ME)는 제외합니다. 해당하는 mood가 없으면 400으로 응답합니다.")
     @GetMapping
     public List<StickerResponse> getStickers(
             @Parameter(description = "조회할 스티커 무드. 없으면 전체 스티커를 반환합니다", example = "TRAVEL")

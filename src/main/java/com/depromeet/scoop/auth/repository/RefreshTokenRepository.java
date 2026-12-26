@@ -23,6 +23,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
             """)
     int rotate(Long id, String oldHash, String newHash, LocalDateTime expiresAt);
 
+    @Transactional
+    @Modifying
+    @Query("DELETE FROM RefreshToken r WHERE r.memberId = :memberId")
+    void deleteAllByMemberId(Long memberId);
+
     // 조회 후 삭제하면 동시에 로그아웃할 때 이미 지워진 행 때문에 실패할 수 있어, 한 번의 쿼리로 삭제한다.
     @Transactional
     @Modifying
