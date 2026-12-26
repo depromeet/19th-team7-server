@@ -14,7 +14,8 @@ import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.dto.TemplateMoodResponse;
 import com.depromeet.scoop.home.dto.TemplateResponse;
-import com.depromeet.scoop.home.entity.StickerMood;
+import com.depromeet.scoop.home.entity.FirstStickerMood;
+import com.depromeet.scoop.home.entity.SecondStickerMood;
 import com.depromeet.scoop.home.entity.TemplateMood;
 import com.depromeet.scoop.home.service.TemplateService;
 import java.util.List;
@@ -180,16 +181,17 @@ class TemplateControllerTest {
                 .willReturn(
                         List.of(
                                 new StickerResponse(
-                                        11L, "음악 플레이어", StickerMood.MINIMAL, "https://example.com/11.png"),
+                                        11L, "음악 플레이어", FirstStickerMood.ACTIVITY, SecondStickerMood.MUSIC, "https://example.com/11.png"),
                                 new StickerResponse(
-                                        10L, "도트 별", StickerMood.KITSCH, "https://example.com/10.png")));
+                                        10L, "도트 별", FirstStickerMood.POINT, SecondStickerMood.STAR, "https://example.com/10.png")));
 
         mockMvc.perform(get(TEMPLATE_STICKERS_URL, 1))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(11))
                 .andExpect(jsonPath("$[0].name").value("음악 플레이어"))
-                .andExpect(jsonPath("$[0].stickerMood").value("MINIMAL"))
+                .andExpect(jsonPath("$[0].firstStickerMood").value("ACTIVITY"))
+                .andExpect(jsonPath("$[0].secondStickerMood").value("MUSIC"))
                 .andExpect(jsonPath("$[0].stickerUrl").value("https://example.com/11.png"))
                 .andExpect(jsonPath("$[1].id").value(10));
     }

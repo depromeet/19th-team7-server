@@ -97,7 +97,7 @@ class MemberWithdrawalIntegrationTest {
     void deletesInventoryAndOwnStickers() {
         String accessToken = login(KAKAO_TOKEN).accessToken();
         login(OTHER_KAKAO_TOKEN);
-        insertSticker(1, "TRAVEL", "ME");
+        insertSticker(1, "ACTIVITY", "TRAVEL");
         insertSticker(2, "ME", "TRAVEL");
         insertSticker(3, "ME", "TRAVEL");
         jdbcTemplate.update(

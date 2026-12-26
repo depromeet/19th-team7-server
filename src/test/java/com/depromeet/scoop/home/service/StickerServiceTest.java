@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.depromeet.scoop.TestcontainersConfiguration;
 import com.depromeet.scoop.home.dto.StickerResponse;
-import com.depromeet.scoop.home.entity.StickerMood;
+import com.depromeet.scoop.home.entity.FirstStickerMood;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,8 +27,8 @@ class StickerServiceTest {
         jdbcTemplate.update(
                 """
                 INSERT INTO sticker (name, first_sticker_mood, second_sticker_mood, sticker_url)
-                VALUES ('travel', 'TRAVEL', 'MEME', 'url'),
-                       ('meme', 'MEME', 'TRAVEL', 'url'),
+                VALUES ('travel', 'ACTIVITY', 'TRAVEL', 'url'),
+                       ('meme', 'TRENDING', 'MEME', 'url'),
                        ('mine', 'ME', 'TRAVEL', 'url')
                 """);
     }
@@ -39,13 +39,13 @@ class StickerServiceTest {
         assertThat(stickerService.getStickers(null))
                 .extracting(StickerResponse::name)
                 .containsExactly("meme", "travel");
-        assertThat(stickerService.getStickers(StickerMood.ME)).isEmpty();
+        assertThat(stickerService.getStickers(FirstStickerMood.ME)).isEmpty();
     }
 
     @Test
     @DisplayName("무드로 조회하면 첫 번째 무드가 같은 스티커만 반환한다")
     void filtersByFirstMood() {
-        assertThat(stickerService.getStickers(StickerMood.TRAVEL))
+        assertThat(stickerService.getStickers(FirstStickerMood.ACTIVITY))
                 .extracting(StickerResponse::name)
                 .containsExactly("travel");
     }
