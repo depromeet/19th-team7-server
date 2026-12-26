@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,15 @@ class MemberWithdrawalIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        deleteAll();
+        client = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
+        given(kakaoClient.getKakaoId(KAKAO_TOKEN)).willReturn(KAKAO_ID);
+        given(kakaoClient.getKakaoId(OTHER_KAKAO_TOKEN)).willReturn(OTHER_KAKAO_ID);
+    }
+
+    // 다른 테스트 클래스와 DB를 공유하므로, 남은 보관함 때문에 회원 삭제가 실패하지 않도록 정리한다.
+    @AfterEach
+    void deleteAll() {
         for (String table :
                 List.of(
                         "inventory_sticker",
@@ -70,9 +80,6 @@ class MemberWithdrawalIntegrationTest {
         }
         refreshTokenRepository.deleteAllInBatch();
         memberRepository.deleteAllInBatch();
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
-        given(kakaoClient.getKakaoId(KAKAO_TOKEN)).willReturn(KAKAO_ID);
-        given(kakaoClient.getKakaoId(OTHER_KAKAO_TOKEN)).willReturn(OTHER_KAKAO_ID);
     }
 
     @Test
