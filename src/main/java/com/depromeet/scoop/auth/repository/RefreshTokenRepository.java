@@ -22,4 +22,9 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
             WHERE r.id = :id AND r.tokenHash = :oldHash
             """)
     int rotate(Long id, String oldHash, String newHash, LocalDateTime expiresAt);
+
+    @Transactional
+    @Modifying
+    @Query("DELETE FROM RefreshToken r WHERE r.memberId = :memberId")
+    void deleteAllByMemberId(Long memberId);
 }

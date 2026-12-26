@@ -59,6 +59,10 @@ public class AuthService {
         return toResponse(savedToken.getMemberId(), newToken);
     }
 
+    public void deleteRefreshTokens(Long memberId) {
+        refreshTokenRepository.deleteAllByMemberId(memberId);
+    }
+
     private TokenResponse toResponse(Long memberId, Jwt refreshToken) {
         return new TokenResponse(
                 jwtProvider.createAccessToken(memberId).getTokenValue(),
