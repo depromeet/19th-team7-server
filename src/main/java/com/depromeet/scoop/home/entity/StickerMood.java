@@ -6,5 +6,7 @@ public enum StickerMood {
     TRAVEL,
     MINIMAL,
     MEME,
-    KITSCH
+    KITSCH,
+    // 회원이 직접 등록한 나만의 스티커
+    ME
 }

@@ -14,7 +14,7 @@ public record StickerResponse(
         return new StickerResponse(
                 sticker.getId(),
                 sticker.getName(),
-                sticker.getStickerMood(),
+                sticker.getFirstStickerMood(),
                 sticker.getStickerUrl()
         );
     }

@@ -23,8 +23,11 @@ public class Sticker {
     @Column(name = "name", nullable = false, length = 50)
     private String name;
     @Enumerated(EnumType.STRING)
-    @Column(name = "sticker_mood", nullable = false, length = 50)
-    private StickerMood stickerMood;
+    @Column(name = "first_sticker_mood", nullable = false, length = 50)
+    private StickerMood firstStickerMood;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "second_sticker_mood", nullable = false, length = 50)
+    private StickerMood secondStickerMood;
     @Column(name = "sticker_url", nullable = false)
     private String stickerUrl;
     @Column(name = "created_at", nullable = false, updatable = false)
