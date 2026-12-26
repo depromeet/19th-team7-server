@@ -5,6 +5,7 @@ import com.depromeet.scoop.inventory.entity.Inventory;
 import com.depromeet.scoop.inventory.repository.InventoryRepository;
 import com.depromeet.scoop.inventory.repository.InventoryStickerRepository;
 import com.depromeet.scoop.inventory.repository.InventoryTemplateRepository;
+import com.depromeet.scoop.member.service.MemberService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,18 @@ public class InventoryService {
     private final InventoryTemplateRepository inventoryTemplateRepository;
     private final InventoryStickerRepository inventoryStickerRepository;
     private final StickerService stickerService;
+    private final MemberService memberService;
+
+    /** 회원의 보관함 id를 반환하고, 보관함이 없으면 만든다. */
+    @Transactional
+    public Long getOrCreateInventoryId(Long memberId) {
+        // 동시에 보관해도 보관함과 보관 기록이 중복되지 않고, 보관 중에 탈퇴가 끼어들지 않도록 회원을 잠근다.
+        memberService.lockMember(memberId);
+        return inventoryRepository
+                .findByMemberId(memberId)
+                .orElseGet(() -> inventoryRepository.save(new Inventory(memberId)))
+                .getId();
+    }
 
     /** 회원의 보관함과 회원이 직접 등록한 스티커를 삭제한다. */
     @Transactional

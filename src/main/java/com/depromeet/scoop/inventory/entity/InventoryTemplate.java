@@ -28,4 +28,9 @@ public class InventoryTemplate {
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    public InventoryTemplate(Long inventoryId, Long templateId) {
+        this.inventoryId = inventoryId;
+        this.templateId = templateId;
+    }
 }
