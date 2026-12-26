@@ -63,6 +63,11 @@ public class AuthService {
         refreshTokenRepository.deleteAllByMemberId(memberId);
     }
 
+    // 만료되거나 잘못된 토큰도 성공으로 처리해야 하므로 토큰을 검증하지 않는다.
+    public void logout(String refreshToken) {
+        refreshTokenRepository.deleteByTokenHash(hash(refreshToken));
+    }
+
     private TokenResponse toResponse(Long memberId, Jwt refreshToken) {
         return new TokenResponse(
                 jwtProvider.createAccessToken(memberId).getTokenValue(),
