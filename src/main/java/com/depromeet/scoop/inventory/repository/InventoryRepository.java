@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Lock;
 
 public interface InventoryRepository extends JpaRepository<Inventory, Long> {
 
+    Optional<Inventory> findByMemberId(Long memberId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Inventory> findWithLockByMemberId(Long memberId);
 }

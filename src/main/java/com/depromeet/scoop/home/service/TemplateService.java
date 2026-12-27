@@ -81,7 +81,7 @@ public class TemplateService {
                 .toList();
     }
 
-    private void validateTemplateExists(Long templateId) {
+    public void validateTemplateExists(Long templateId) {
         if (!templateRepository.existsByIdAndDeletedAtIsNull(templateId)) {
             throw new BusinessException(ErrorCode.INVALID_TEMPLATE);
         }
