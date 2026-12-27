@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "보관함", description = "템플릿 보관, 조회, 제거")
+@Tag(name = "보관함", description = "템플릿과 스티커 보관, 조회, 제거")
 @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 @ApiResponse(
         responseCode = "401",
