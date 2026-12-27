@@ -217,11 +217,32 @@ class InventoryStickerIntegrationTest {
     }
 
     @Test
+    @DisplayName("내가 보관한 스티커만 saved가 true이고, 확인만으로 보관함을 만들지 않는다")
+    void checksSaved() {
+        String otherToken = login("other", 2L);
+
+        assertSaved(token, 1, false);
+        assertThat(count("inventory")).isZero();
+
+        save(token, 1);
+
+        assertSaved(token, 1, true);
+        assertSaved(token, 2, false);
+        assertSaved(token, 999, false);
+        assertSaved(otherToken, 1, false);
+
+        request(HttpMethod.DELETE, "?ids=1", token).expectStatus().isNoContent();
+
+        assertSaved(token, 1, false);
+    }
+
+    @Test
     @DisplayName("필수 값이 없거나 형식이 잘못되면 INVALID_REQUEST를 응답한다")
     void rejectsInvalidRequests() {
         assertError(post(token, Map.of()), 400, "INVALID_REQUEST");
         assertError(post(token, Map.of("stickerId", "abc")), 400, "INVALID_REQUEST");
         assertError(request(HttpMethod.GET, "?sort=UNKNOWN", token), 400, "INVALID_REQUEST");
+        assertError(request(HttpMethod.GET, "/abc", token), 400, "INVALID_REQUEST");
         for (String query : List.of("", "?ids=", "?ids=,", "?ids=abc")) {
             assertError(request(HttpMethod.DELETE, query, token), 400, "INVALID_REQUEST");
         }
@@ -233,6 +254,7 @@ class InventoryStickerIntegrationTest {
         for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.GET, HttpMethod.DELETE)) {
             assertError(client.method(method).uri(URL).exchange(), 401, "UNAUTHORIZED");
         }
+        assertError(client.get().uri(URL + "/1").exchange(), 401, "UNAUTHORIZED");
         save(token, 1);
         client.delete()
                 .uri("/api/v1/members/me")
@@ -243,6 +265,7 @@ class InventoryStickerIntegrationTest {
 
         assertError(post(token, Map.of("stickerId", 1)), 401, "UNAUTHORIZED");
         assertError(request(HttpMethod.GET, "", token), 401, "UNAUTHORIZED");
+        assertError(request(HttpMethod.GET, "/1", token), 401, "UNAUTHORIZED");
         assertError(request(HttpMethod.DELETE, "?ids=1", token), 401, "UNAUTHORIZED");
     }
 
@@ -313,6 +336,17 @@ class InventoryStickerIntegrationTest {
                 .uri(URL + query)
                 .headers(headers -> headers.setBearerAuth(accessToken))
                 .exchange();
+    }
+
+    private void assertSaved(String accessToken, long stickerId, boolean saved) {
+        request(HttpMethod.GET, "/" + stickerId, accessToken)
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.length()")
+                .isEqualTo(1)
+                .jsonPath("$.saved")
+                .isEqualTo(saved);
     }
 
     private void assertError(RestTestClient.ResponseSpec response, int status, String code) {
