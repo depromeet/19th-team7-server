@@ -14,4 +14,33 @@ public interface InventoryStickerRepository extends JpaRepository<InventoryStick
     @Modifying
     @Query("DELETE FROM InventorySticker s WHERE s.inventoryId = :inventoryId")
     void deleteAllByInventoryId(Long inventoryId);
+
+    boolean existsByInventoryIdAndStickerId(Long inventoryId, Long stickerId);
+
+    @Query(
+            """
+            SELECT s.stickerId FROM InventorySticker s
+            JOIN Inventory i ON i.id = s.inventoryId
+            WHERE i.memberId = :memberId
+            ORDER BY s.createdAt DESC, s.id DESC
+            """)
+    List<Long> findStickerIdsOrderByLatest(Long memberId);
+
+    @Query(
+            """
+            SELECT s.stickerId FROM InventorySticker s
+            JOIN Inventory i ON i.id = s.inventoryId
+            WHERE i.memberId = :memberId
+            ORDER BY s.createdAt ASC, s.id ASC
+            """)
+    List<Long> findStickerIdsOrderByOldest(Long memberId);
+
+    @Modifying
+    @Query(
+            """
+            DELETE FROM InventorySticker s
+            WHERE s.inventoryId = (SELECT i.id FROM Inventory i WHERE i.memberId = :memberId)
+            AND s.stickerId IN :stickerIds
+            """)
+    void deleteAllByMemberIdAndStickerIds(Long memberId, List<Long> stickerIds);
 }

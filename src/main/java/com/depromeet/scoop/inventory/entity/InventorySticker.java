@@ -28,4 +28,9 @@ public class InventorySticker {
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    public InventorySticker(Long inventoryId, Long stickerId) {
+        this.inventoryId = inventoryId;
+        this.stickerId = stickerId;
+    }
 }

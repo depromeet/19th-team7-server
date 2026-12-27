@@ -13,6 +13,15 @@ public interface StickerRepository extends JpaRepository<Sticker, Long> {
 
     List<Sticker> findByFirstStickerMoodAndDeletedAtIsNullOrderByIdDesc(FirstStickerMood mood);
 
+    List<Sticker> findByIdInAndFirstStickerMoodNotAndDeletedAtIsNull(
+            List<Long> ids, FirstStickerMood excludedMood);
+
+    boolean existsByIdAndFirstStickerMoodNotAndDeletedAtIsNull(
+            Long id, FirstStickerMood excludedMood);
+
+    @Query("SELECT s.id FROM Sticker s WHERE s.id IN :ids AND s.firstStickerMood <> :excludedMood")
+    List<Long> findIdsByIdInAndFirstStickerMoodNot(List<Long> ids, FirstStickerMood excludedMood);
+
     @Modifying
     @Query("DELETE FROM Sticker s WHERE s.id IN :ids AND s.firstStickerMood = :mood")
     void deleteAllByIdInAndFirstStickerMood(List<Long> ids, FirstStickerMood mood);
