@@ -14,6 +14,14 @@ public interface InventoryTemplateRepository extends JpaRepository<InventoryTemp
 
     boolean existsByInventoryIdAndTemplateId(Long inventoryId, Long templateId);
 
+    @Query(
+            """
+            SELECT COUNT(it) FROM InventoryTemplate it
+            JOIN Inventory i ON i.id = it.inventoryId
+            WHERE i.memberId = :memberId AND it.templateId = :templateId
+            """)
+    long countSavedTemplate(Long memberId, Long templateId);
+
     // 보관 시각은 초 단위라 같을 수 있으므로 id로 순서를 확정한다.
     @Query(
             """

@@ -5,6 +5,7 @@ import com.depromeet.scoop.global.exception.ErrorCode;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.TemplateResponse;
 import com.depromeet.scoop.home.service.TemplateService;
+import com.depromeet.scoop.inventory.dto.SavedResponse;
 import com.depromeet.scoop.inventory.entity.InventoryTemplate;
 import com.depromeet.scoop.inventory.repository.InventoryTemplateRepository;
 import com.depromeet.scoop.member.service.MemberService;
@@ -58,6 +59,12 @@ public class InventoryTemplateService {
             throw new BusinessException(ErrorCode.INVALID_REQUEST);
         }
         inventoryTemplateRepository.deleteAllByMemberIdAndTemplateIds(memberId, validIds);
+    }
+
+    public SavedResponse savedTemplate(Long memberId, Long templateId) {
+        memberService.validateMemberExists(memberId);
+        long savedCount = inventoryTemplateRepository.countSavedTemplate(memberId, templateId);
+        return new SavedResponse(savedCount > 0);
     }
 
     private List<Long> findTemplateIds(Long memberId, SortType sort) {

@@ -4,6 +4,7 @@ import com.depromeet.scoop.global.config.OpenApiConfig;
 import com.depromeet.scoop.global.exception.ErrorResponse;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.StickerResponse;
+import com.depromeet.scoop.inventory.dto.SavedResponse;
 import com.depromeet.scoop.inventory.dto.StickerSaveRequest;
 import com.depromeet.scoop.inventory.service.InventoryStickerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -91,6 +93,21 @@ public class InventoryStickerController {
             @Parameter(description = "제거할 스티커 id 목록. 쉼표로 구분합니다", example = "[1,3,7]") @RequestParam
                     List<Long> ids) {
         inventoryStickerService.remove(memberId(accessToken), ids);
+    }
+
+    @Operation(
+            summary = "스티커 보관 여부 확인하기",
+            description = "로그인한 회원이 스티커를 보관했는지 확인합니다. 보관하지 않았거나 존재하지 않는 id면 saved가 false입니다.")
+    @ApiResponse(responseCode = "200", description = "확인 성공")
+    @ApiResponse(
+            responseCode = "400",
+            description = "id 형식이 잘못됨 (INVALID_REQUEST)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @GetMapping("/{stickerId}")
+    public SavedResponse savedSticker(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt accessToken,
+            @Parameter(description = "확인할 스티커 id", example = "1") @PathVariable Long stickerId) {
+        return inventoryStickerService.savedSticker(memberId(accessToken), stickerId);
     }
 
     private Long memberId(Jwt accessToken) {

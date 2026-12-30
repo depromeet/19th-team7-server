@@ -19,6 +19,14 @@ public interface InventoryStickerRepository extends JpaRepository<InventoryStick
 
     @Query(
             """
+            SELECT COUNT(s) FROM InventorySticker s
+            JOIN Inventory i ON i.id = s.inventoryId
+            WHERE i.memberId = :memberId AND s.stickerId = :stickerId
+            """)
+    long countSavedSticker(Long memberId, Long stickerId);
+
+    @Query(
+            """
             SELECT s.stickerId FROM InventorySticker s
             JOIN Inventory i ON i.id = s.inventoryId
             WHERE i.memberId = :memberId

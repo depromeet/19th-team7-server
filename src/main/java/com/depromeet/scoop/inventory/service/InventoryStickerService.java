@@ -5,6 +5,7 @@ import com.depromeet.scoop.global.exception.ErrorCode;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.service.StickerService;
+import com.depromeet.scoop.inventory.dto.SavedResponse;
 import com.depromeet.scoop.inventory.entity.InventorySticker;
 import com.depromeet.scoop.inventory.repository.InventoryStickerRepository;
 import com.depromeet.scoop.member.service.MemberService;
@@ -63,6 +64,12 @@ public class InventoryStickerService {
             return;
         }
         inventoryStickerRepository.deleteAllByMemberIdAndStickerIds(memberId, removableIds);
+    }
+
+    public SavedResponse savedSticker(Long memberId, Long stickerId) {
+        memberService.validateMemberExists(memberId);
+        long savedCount = inventoryStickerRepository.countSavedSticker(memberId, stickerId);
+        return new SavedResponse(savedCount > 0);
     }
 
     private List<Long> findStickerIds(Long memberId, SortType sort) {
