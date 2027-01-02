@@ -66,6 +66,12 @@ public class StickerService {
         return StickerResponse.from(stickerRepository.save(sticker));
     }
 
+    public List<String> getStickerUrls(List<Long> stickerIds) {
+        return stickerRepository.findAllById(stickerIds).stream()
+                .map(Sticker::getStickerUrl)
+                .toList();
+    }
+
     /** 전달한 스티커 중 회원이 직접 등록한 스티커(ME)만 삭제한다. */
     @Transactional
     public void deleteMemberStickers(List<Long> stickerIds) {

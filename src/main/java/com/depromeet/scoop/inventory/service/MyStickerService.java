@@ -6,6 +6,7 @@ import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.infra.s3.S3Service;
 import com.depromeet.scoop.inventory.dto.UploadUrlResponse;
 import com.depromeet.scoop.member.service.MemberService;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,14 @@ public class MyStickerService {
             s3Service.delete(stickerKey);
             throw new BusinessException(ErrorCode.MY_STICKER_SAVE_FAILED);
         }
+    }
+
+    public void deleteMyStickers(Long memberId, List<Long> stickerIds) {
+        memberService.validateMemberExists(memberId);
+        if (stickerIds.isEmpty()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        inventoryStickerService.deleteMemberStickers(memberId, stickerIds);
     }
 
     private void validateUploadedImage(String imageKey) {

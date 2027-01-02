@@ -15,17 +15,20 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "나만의 스티커", description = "나만의 스티커 이미지 업로드와 등록")
+@Tag(name = "나만의 스티커", description = "나만의 스티커 이미지 업로드, 등록, 삭제")
 @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 @ApiResponse(
         responseCode = "401",
@@ -77,6 +80,23 @@ public class MyStickerController {
             @Valid @RequestBody MyStickerSaveRequest request) {
         return myStickerService.saveMySticker(
                 memberId(accessToken), request.name(), request.imageKey());
+    }
+
+    @Operation(
+            summary = "나만의 스티커 삭제하기",
+            description = "나만의 스티커를 이미지까지 모두 삭제하며 복구할 수 없습니다. 존재하지 않는 id는 무시합니다.")
+    @ApiResponse(responseCode = "204", description = "삭제 성공. 삭제한 스티커가 없는 경우도 포함")
+    @ApiResponse(
+            responseCode = "400",
+            description = "ids가 없거나 비어 있거나 형식이 잘못됨 (INVALID_REQUEST)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping
+    public void deleteSticker(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt accessToken,
+            @Parameter(description = "삭제할 스티커 id 목록. 쉼표로 구분합니다", example = "[1,3,7]") @RequestParam
+                    List<Long> ids) {
+        myStickerService.deleteMyStickers(memberId(accessToken), ids);
     }
 
     private Long memberId(Jwt accessToken) {
