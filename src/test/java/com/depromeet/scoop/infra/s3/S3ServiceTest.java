@@ -36,4 +36,20 @@ class S3ServiceTest {
                     .contains("X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost");
         }
     }
+
+    @Test
+    @DisplayName("저장된 이미지의 주소를 만든다")
+    void getsUrl() {
+        try (S3Client s3Client = S3Client.builder().region(Region.AP_NORTHEAST_2).build()) {
+            S3Service s3Service =
+                    new S3Service(
+                            s3Client,
+                            mock(S3Presigner.class),
+                            new S3Properties("ap-northeast-2", "test-bucket"));
+
+            assertThat(s3Service.getUrl("mystickers/image"))
+                    .isEqualTo(
+                            "https://test-bucket.s3.ap-northeast-2.amazonaws.com/mystickers/image");
+        }
+    }
 }
