@@ -45,6 +45,14 @@ public class S3Service {
         }
     }
 
+    // S3에 저장된 이미지의 주소를 만듦. 공개된 경로의 이미지만 이 주소로 볼 수 있음
+    public String getUrl(String key) {
+        return s3Client
+                .utilities()
+                .getUrl(url -> url.bucket(properties.bucket()).key(key))
+                .toExternalForm();
+    }
+
     // 서버에서 이미지 정보가 확인되면 임시 폴더에서 실제 폴더로 이동한다
     public void move(String sourceKey, String destinationKey) {
         s3Client.copyObject(

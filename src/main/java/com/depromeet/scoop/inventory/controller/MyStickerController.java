@@ -2,6 +2,8 @@ package com.depromeet.scoop.inventory.controller;
 
 import com.depromeet.scoop.global.config.OpenApiConfig;
 import com.depromeet.scoop.global.exception.ErrorResponse;
+import com.depromeet.scoop.home.dto.StickerResponse;
+import com.depromeet.scoop.inventory.dto.MyStickerSaveRequest;
 import com.depromeet.scoop.inventory.dto.UploadUrlRequest;
 import com.depromeet.scoop.inventory.dto.UploadUrlResponse;
 import com.depromeet.scoop.inventory.service.MyStickerService;
@@ -14,14 +16,16 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "나만의 스티커", description = "나만의 스티커 이미지 업로드")
+@Tag(name = "나만의 스티커", description = "나만의 스티커 이미지 업로드와 등록")
 @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 @ApiResponse(
         responseCode = "401",
@@ -50,6 +54,29 @@ public class MyStickerController {
             @Valid @RequestBody UploadUrlRequest request) {
         return myStickerService.createUploadUrl(
                 memberId(accessToken), request.contentType(), request.contentLength());
+    }
+
+    @Operation(
+            summary = "나만의 스티커 등록하기",
+            description =
+                    "업로드한 이미지를 나만의 스티커로 등록합니다. 발급받은 URL로 이미지를 올린 뒤, 함께 받은 imageKey로 요청합니다. 한 imageKey는 한 번만 등록할 수 있습니다.")
+    @ApiResponse(responseCode = "201", description = "등록 성공")
+    @ApiResponse(
+            responseCode = "400",
+            description =
+                    "필수 값이 없거나 이름이 50자를 넘음 (INVALID_REQUEST), 업로드된 이미지가 없음 (IMAGE_NOT_FOUND)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(
+            responseCode = "500",
+            description = "스티커를 저장하지 못함 (MY_STICKER_SAVE_FAILED)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public StickerResponse registerSticker(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt accessToken,
+            @Valid @RequestBody MyStickerSaveRequest request) {
+        return myStickerService.saveMySticker(
+                memberId(accessToken), request.name(), request.imageKey());
     }
 
     private Long memberId(Jwt accessToken) {

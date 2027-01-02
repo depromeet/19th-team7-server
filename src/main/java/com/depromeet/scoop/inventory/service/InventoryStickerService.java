@@ -37,6 +37,14 @@ public class InventoryStickerService {
         inventoryStickerRepository.save(new InventorySticker(inventoryId, stickerId));
     }
 
+    @Transactional
+    public StickerResponse saveMemberSticker(Long memberId, String name, String stickerUrl) {
+        Long inventoryId = inventoryService.getOrCreateInventoryId(memberId);
+        StickerResponse sticker = stickerService.createMemberSticker(name, stickerUrl); // 스티커 테이블에 저장
+        inventoryStickerRepository.save(new InventorySticker(inventoryId, sticker.id())); // 내 인벤토리에 저장
+        return sticker;
+    }
+
     public List<StickerResponse> getStickers(Long memberId, SortType sort) {
         memberService.validateMemberExists(memberId);
         List<Long> stickerIds = findStickerIds(memberId, sort);

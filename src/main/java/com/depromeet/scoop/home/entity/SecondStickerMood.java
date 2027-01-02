@@ -42,5 +42,7 @@ public enum SecondStickerMood {
     HEART,
     STAR,
     SPARKLE,
-    DOODLE
+    DOODLE,
+    // 회원이 직접 등록한 나만의 스티커
+    ME
 }
