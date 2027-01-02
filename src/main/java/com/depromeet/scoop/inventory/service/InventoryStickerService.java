@@ -5,10 +5,12 @@ import com.depromeet.scoop.global.exception.ErrorCode;
 import com.depromeet.scoop.home.dto.SortType;
 import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.service.StickerService;
+import com.depromeet.scoop.infra.s3.S3Service;
 import com.depromeet.scoop.inventory.dto.SavedResponse;
 import com.depromeet.scoop.inventory.entity.InventorySticker;
 import com.depromeet.scoop.inventory.repository.InventoryStickerRepository;
 import com.depromeet.scoop.member.service.MemberService;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,6 +28,7 @@ public class InventoryStickerService {
     private final InventoryStickerRepository inventoryStickerRepository;
     private final StickerService stickerService;
     private final MemberService memberService;
+    private final S3Service s3Service;
 
     @Transactional
     public void save(Long memberId, Long stickerId) {
@@ -35,6 +38,14 @@ public class InventoryStickerService {
             return;
         }
         inventoryStickerRepository.save(new InventorySticker(inventoryId, stickerId));
+    }
+
+    @Transactional
+    public StickerResponse saveMemberSticker(Long memberId, String name, String stickerUrl) {
+        Long inventoryId = inventoryService.getOrCreateInventoryId(memberId);
+        StickerResponse sticker = stickerService.createMemberSticker(name, stickerUrl); // 스티커 테이블에 저장
+        inventoryStickerRepository.save(new InventorySticker(inventoryId, sticker.id())); // 내 인벤토리에 저장
+        return sticker;
     }
 
     public List<StickerResponse> getStickers(Long memberId, SortType sort) {
@@ -66,10 +77,23 @@ public class InventoryStickerService {
         inventoryStickerRepository.deleteAllByMemberIdAndStickerIds(memberId, removableIds);
     }
 
+    @Transactional
+    public void deleteMemberStickers(Long memberId, List<Long> stickerIds) {
+        List<String> stickerUrls = stickerService.getStickerUrls(stickerIds);
+        inventoryStickerRepository.deleteAllByMemberIdAndStickerIds(memberId, stickerIds);
+        stickerService.deleteMemberStickers(stickerIds);
+        stickerUrls.forEach(stickerUrl -> s3Service.delete(toImageKey(stickerUrl)));
+    }
+
     public SavedResponse savedSticker(Long memberId, Long stickerId) {
         memberService.validateMemberExists(memberId);
         long savedCount = inventoryStickerRepository.countSavedSticker(memberId, stickerId);
         return new SavedResponse(savedCount > 0);
+    }
+
+    // 주소에서 맨 앞 "/"를 뺀 경로가 S3 키다.
+    private String toImageKey(String stickerUrl) {
+        return URI.create(stickerUrl).getPath().substring(1);
     }
 
     private List<Long> findStickerIds(Long memberId, SortType sort) {

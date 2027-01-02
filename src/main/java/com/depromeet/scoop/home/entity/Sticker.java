@@ -30,8 +30,19 @@ public class Sticker {
     private SecondStickerMood secondStickerMood;
     @Column(name = "sticker_url", nullable = false)
     private String stickerUrl;
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public Sticker(
+            String name,
+            FirstStickerMood firstStickerMood,
+            SecondStickerMood secondStickerMood,
+            String stickerUrl) {
+        this.name = name;
+        this.firstStickerMood = firstStickerMood;
+        this.secondStickerMood = secondStickerMood;
+        this.stickerUrl = stickerUrl;
+    }
 }

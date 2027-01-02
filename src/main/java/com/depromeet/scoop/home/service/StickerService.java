@@ -4,10 +4,13 @@ import com.depromeet.scoop.global.exception.BusinessException;
 import com.depromeet.scoop.global.exception.ErrorCode;
 import com.depromeet.scoop.home.dto.StickerResponse;
 import com.depromeet.scoop.home.entity.FirstStickerMood;
+import com.depromeet.scoop.home.entity.SecondStickerMood;
+import com.depromeet.scoop.home.entity.Sticker;
 import com.depromeet.scoop.home.repository.StickerRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -54,6 +57,19 @@ public class StickerService {
                 stickerId, FirstStickerMood.ME)) {
             throw new BusinessException(ErrorCode.INVALID_STICKER);
         }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public StickerResponse createMemberSticker(String name, String stickerUrl) {
+        Sticker sticker =
+                new Sticker(name, FirstStickerMood.ME, SecondStickerMood.ME, stickerUrl);
+        return StickerResponse.from(stickerRepository.save(sticker));
+    }
+
+    public List<String> getStickerUrls(List<Long> stickerIds) {
+        return stickerRepository.findAllById(stickerIds).stream()
+                .map(Sticker::getStickerUrl)
+                .toList();
     }
 
     /** 전달한 스티커 중 회원이 직접 등록한 스티커(ME)만 삭제한다. */
