@@ -7,7 +7,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 
 import com.depromeet.scoop.TestcontainersConfiguration;
 import com.depromeet.scoop.auth.dto.TokenResponse;
@@ -217,6 +219,75 @@ class MyStickerIntegrationTest {
         assertNothingRegistered();
     }
 
+    @Test
+    @DisplayName("요청한 스티커를 보관 기록, 이미지와 함께 삭제한다")
+    void deletesStickers() {
+        long deleted = register("a");
+        long kept = register("b");
+
+        delete("?ids=" + deleted + ",999999").expectStatus().isNoContent();
+
+        assertThat(jdbcTemplate.queryForList("SELECT id FROM sticker", Long.class))
+                .containsExactly(kept);
+        assertThat(jdbcTemplate.queryForList("SELECT sticker_id FROM inventory_sticker", Long.class))
+                .containsExactly(kept);
+        then(s3Service).should().delete("mystickers/a");
+        then(s3Service).should(times(1)).delete(anyString());
+    }
+
+    @Test
+    @DisplayName("이미지를 지우지 못하면 스티커와 보관 기록도 삭제하지 않는다")
+    void keepsStickerWhenImageDeletionFails() {
+        long stickerId = register("a");
+        willThrow(new IllegalStateException()).given(s3Service).delete("mystickers/a");
+
+        delete("?ids=" + stickerId).expectStatus().is5xxServerError();
+
+        assertThat(count("sticker")).isEqualTo(1);
+        assertThat(count("inventory_sticker")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("삭제할 ids가 없거나 비어 있거나 형식이 잘못되면 INVALID_REQUEST를 응답한다")
+    void rejectsInvalidDeleteRequests() {
+        for (String query : List.of("", "?ids=", "?ids=abc")) {
+            assertError(delete(query), 400, "INVALID_REQUEST");
+        }
+    }
+
+    @Test
+    @DisplayName("로그인하지 않았거나 이미 탈퇴한 회원은 삭제할 수 없다")
+    void rejectsUnauthorizedDelete() {
+        client.delete()
+                .uri(REGISTER_PATH + "?ids=1")
+                .exchange()
+                .expectStatus()
+                .isUnauthorized();
+        deleteAll();
+
+        assertError(delete("?ids=1"), 401, "UNAUTHORIZED");
+    }
+
+    private long register(String imageName) {
+        String imageKey = uploadedImageKey("image/png", 1024);
+        given(s3Service.getUrl(anyString()))
+                .willReturn("https://example.com/mystickers/" + imageName);
+        return post(REGISTER_PATH, sticker(imageName, imageKey))
+                .expectStatus()
+                .isCreated()
+                .expectBody(StickerResponse.class)
+                .returnResult()
+                .getResponseBody()
+                .id();
+    }
+
+    private RestTestClient.ResponseSpec delete(String query) {
+        return client.delete()
+                .uri(REGISTER_PATH + query)
+                .headers(headers -> headers.setBearerAuth(token))
+                .exchange();
+    }
+
     private Long memberId() {
         return jdbcTemplate.queryForObject("SELECT id FROM member", Long.class);
     }
@@ -295,8 +366,11 @@ class MyStickerIntegrationTest {
     }
 
     private void assertError(String path, Map<String, ?> body, int status, String code) {
-        post(path, body)
-                .expectStatus()
+        assertError(post(path, body), status, code);
+    }
+
+    private void assertError(RestTestClient.ResponseSpec response, int status, String code) {
+        response.expectStatus()
                 .isEqualTo(status)
                 .expectBody()
                 .jsonPath("$.code")
